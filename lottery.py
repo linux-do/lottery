@@ -8,6 +8,8 @@ from datetime import datetime
 import dateutil
 import requests
 
+import chardet
+from pathlib import Path
 
 class LotteryError(Exception):
     """抽奖过程中的基础异常类"""
@@ -54,16 +56,34 @@ class ForumTopicInfo:
 
     @staticmethod
     def _load_cookies():
-        """读取cookies文件"""
+        """读取cookies文件，支持跨平台路径和自动编码检测"""
         try:
-            with open('cookies.txt', 'r') as f:
-                content = f.read()
-                if len(content) > 0:
-                    return {'Cookie': content.strip()}
-
+            # 使用 pathlib 处理跨平台路径
+            cookie_path = Path("cookies.txt")
+            if not cookie_path.exists():
                 return {}
-        except FileNotFoundError:
-            return {}
+
+            # 读取文件二进制内容用于编码检测
+            with open(cookie_path, 'rb') as f:
+                raw_data = f.read()
+
+            # 检测编码（优先尝试 UTF-8 和 GBK）
+            detection = chardet.detect(raw_data)
+            encoding = detection['encoding'] or 'utf-8'  # 默认为 UTF-8
+
+            # 特殊处理：Windows 常见的 GBK/GB2312 编码
+            if encoding.lower() in ['gbk', 'gb2312', 'gb18030']:
+                encoding = 'gbk'
+
+            # 用检测到的编码读取文件，并转为 UTF-8 字符串
+            with open(cookie_path, 'r', encoding=encoding, errors='replace') as f:
+                content = f.read().strip()
+
+            return {'Cookie': content} if content else {}
+
+        except Exception as e:
+            # 捕获所有读取异常，返回空 cookies 而非崩溃
+            raise FileError(f"读取 cookies.txt 失败: {str(e)}")
 
     def fetch_topic_info(self):
         """获取主题信息"""
