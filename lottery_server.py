@@ -36,6 +36,7 @@ app.mount("/static", StaticFiles(directory="static"), name="static")
 class LotteryRequest(BaseModel):
     topic_url: str
     winners_count: int
+    start_floor: Optional[int] = None
     last_floor: Optional[int] = None
 
 
@@ -69,7 +70,7 @@ async def draw_lottery(request: LotteryRequest):
         # 初始化主题信息
         topic_info = ForumTopicInfo.from_url(request.topic_url)
         topic_info.fetch_topic_info()
-        valid_floors = topic_info.fetch_valid_post_numbers(request.last_floor)
+        valid_floors = topic_info.fetch_valid_post_numbers(request.start_floor, request.last_floor)
         total_floors = len(valid_floors)
 
         if total_floors < 1:
