@@ -249,6 +249,12 @@
                 </div>
 
                 <div class="form-group">
+                    <label for="startFloor">参与抽奖起始楼层 (选填)</label>
+                    <input type="number" id="startFloor" min="1"
+                           placeholder="可选，限制参与抽奖的起始楼层">
+                </div>
+
+                <div class="form-group">
                     <label for="lastFloor">参与抽奖最后楼层 (选填)</label>
                     <input type="number" id="lastFloor" min="1"
                            placeholder="可选，限制参与抽奖的最后楼层">
@@ -326,6 +332,9 @@
                     body: JSON.stringify({
                         topic_url: document.getElementById('topicUrl').value,
                         winners_count: parseInt(document.getElementById('winnersCount').value),
+                        start_floor: document.getElementById('startFloor').value ?
+                                  parseInt(document.getElementById('startFloor').value) :
+                                  null,
                         last_floor: document.getElementById('lastFloor').value ?
                                   parseInt(document.getElementById('lastFloor').value) :
                                   null
