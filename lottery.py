@@ -45,7 +45,7 @@ class ForumTopicInfo:
     @classmethod
     def from_url(cls, url):
         """从URL中解析主题信息"""
-        pattern = r"/t/topic/(\d+)(?:/\d+)?"
+        pattern = r"/t/(?:[^/]+/)?(\d+)(?:/\d+)?"
         match = re.search(pattern, url)
         if not match:
             raise ValidationError("无法从URL中解析出主题ID")
